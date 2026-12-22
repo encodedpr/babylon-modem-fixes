@@ -1,0 +1,181 @@
+{
+  "repository": "encodedpr/babylon-modem-fixes",
+  "scope": "GL-X3000/RM520N PCIe MHI driver fixes and root-port/endpoint power management only",
+  "base": {
+    "repository": "https://github.com/openwrt/openwrt.git",
+    "tag": "v25.12.6",
+    "commit": "64900e756efa667774214f9c6b17c113222e01f7",
+    "kernel": "6.12.112",
+    "target": "mediatek/filogic",
+    "board": "glinet_gl-x3000"
+  },
+  "reference": {
+    "repository": "https://github.com/vjt/openwrt-glinet-x3000.git",
+    "tag": "jeeves-r15",
+    "commit": "dad075713cab71aad8022be1531a202c6233d444",
+    "relationship": "Four existing patch/hotplug files copied from this reference; root-port-pm.patch is the retained local DTS delta. Existing authors and certifications preserved; no new original authorship or sign-off claimed."
+  },
+  "files_sha256": {
+    "patches/10-mhi-runtime-pm": "65de3482bf7d2756e8438182565257183da87aab9337e4560f4b8ca0323a32d5",
+    "patches/614-v6.13-net-skb_reset_mac_len-must-check-if-mac_header-was-set.patch": "82f9049351d54361f45df83217cf86f584e2b1cc90d902e533ca19779a2c5d2d",
+    "patches/gl-x3000-mhi-wwan-mbim-mac-header.patch": "ac1de2b4728fb00d42b0f796f2a3e3a6702fbfbebc4b011d5660e444b70c7bc5",
+    "patches/gl-x3000-quectel-pci-id.patch": "c971bbd7fdee898b976a79177cb8a38f0b726e09d4592004f5fdac1dd8edff65",
+    "patches/root-port-pm.patch": "dcd1506b71324625d9a9155c609278f136a70d1238c1d098d0ebea1a6cbedf1f"
+  },
+  "verify_source_sha256": "b4e61a4686b3681ef12b6cd0e94b42923d998736ff0036c25c4439c0fbd31439",
+  "licensing": {
+    "reference_commit": "dad075713cab71aad8022be1531a202c6233d444",
+    "COPYING": {
+      "source_url": "https://github.com/vjt/openwrt-glinet-x3000/blob/dad075713cab71aad8022be1531a202c6233d444/COPYING",
+      "sha256": "d7bcdf97912effaa40a12a4f7a7ac4038e247e405679ab4e5f0aa0e5dc3789ef"
+    },
+    "LICENSES/GPL-2.0": {
+      "source_url": "https://github.com/vjt/openwrt-glinet-x3000/blob/dad075713cab71aad8022be1531a202c6233d444/LICENSES/GPL-2.0",
+      "sha256": "4a4d5c03ac503d809243f9d8de5517601e345990a85b6a59666c3f1caca02474"
+    },
+    "note": "Exact reference license documents retained. COPYING declares GPL-2.0-only for OpenWrt except where other licenses apply. Individual patch headers and upstream authorship remain intact."
+  },
+  "historical_validation": {
+    "builder": "local Debian WSL; not a new modem compilation on another host",
+    "toolchain": "Official OpenWrt 25.12.6 mediatek/filogic GCC 14.3.0 musl x86_64 precompiled toolchain",
+    "toolchain_sha256": "1f97639d6bc9606d23552f7dd9830e8fb17d4ae478dc7e8dc9e1735cb981dd63",
+    "toolchain_publisher_sha256_verified": true,
+    "compiler_version": "aarch64-openwrt-linux-musl-gcc.bin (OpenWrt GCC 14.3.0 r33311-981c978eff) 14.3.0",
+    "build_command": "make -j4 V=s",
+    "compile_status": [
+      "Compile started: 2026-12-07T16:32:32Z",
+      "Compile succeeded: 2026-12-07T16:33:43Z"
+    ],
+    "source_checks": {
+      "boundary": "Static substring/file-presence checks in the exact retained verify-source.py; not behavioral or hardware regression tests.",
+      "baseline": {
+        "checks": {
+          "rm520_pci_id_patch": false,
+          "mbim_rx_mac_header_fix": false,
+          "skb_mac_length_safety": false,
+          "root_port_runtime_pm_off": false,
+          "endpoint_runtime_pm_pinned": false
+        },
+        "passed": false
+      },
+      "prepared": {
+        "checks": {
+          "rm520_pci_id_patch": true,
+          "mbim_rx_mac_header_fix": true,
+          "skb_mac_length_safety": true,
+          "root_port_runtime_pm_off": true,
+          "endpoint_runtime_pm_pinned": true
+        },
+        "passed": true
+      },
+      "precompile": {
+        "checks": {
+          "rm520_pci_id_patch": true,
+          "mbim_rx_mac_header_fix": true,
+          "skb_mac_length_safety": true,
+          "root_port_runtime_pm_off": true,
+          "endpoint_runtime_pm_pinned": true
+        },
+        "passed": true
+      }
+    },
+    "image_inspection": {
+      "passed": true,
+      "image_sha256": "858d41470dc45cea4591e06136f9ba98e52074211c1f44353e899f38eb9a28de",
+      "image_bytes": 13209880,
+      "dtb_sha256": "aa3c9b67c4403ebc12fc913688ba35599dd9d41edebb810f056dbd38ccc67222",
+      "kernel_config_sha256": "886b232aac266112a5b1c6cfbb412013b636f7f909c78ab8e7d9f8d98ca5cffd",
+      "kernel_vermagic": "227335d24ae790c4c6482da4682abb2c",
+      "selected_modem_checks": {
+        "compiled_root_port_pm_fix": true,
+        "etc/hotplug.d/wwan/10-mhi-runtime-pm_exact_content": true,
+        "etc/hotplug.d/wwan/10-mhi-runtime-pm_executable": true,
+        "compiled_rm520_pci_id": true,
+        "effective_mbim_mac_header_fix": true,
+        "effective_skb_length_safety": true,
+        "mhi_aarch64": true,
+        "mhi_pci_generic_aarch64": true,
+        "mhi_net_aarch64": true,
+        "mhi_wwan_ctrl_aarch64": true,
+        "mhi_wwan_mbim_aarch64": true,
+        "wwan_aarch64": true,
+        "mhi_kernel_version": true,
+        "mhi_pci_generic_kernel_version": true,
+        "mhi_net_kernel_version": true,
+        "mhi_wwan_ctrl_kernel_version": true,
+        "mhi_wwan_mbim_kernel_version": true,
+        "wwan_kernel_version": true,
+        "inspection_did_not_change_image": true
+      },
+      "scope": "These are historical observations of a separately retained firmware image, which is not distributed by this repository."
+    },
+    "package_inspection": {
+      "passed": true,
+      "package_count": 198,
+      "package_checksums_verified": true,
+      "repository_signature_verified": true,
+      "individual_package_signatures": false,
+      "selected_packages": [
+        {
+          "file": "kmod-mhi-bus-6.12.112-r1.apk",
+          "bytes": 33469,
+          "sha256": "1f4933572e41295d486da49a32b282319c81ebc6105676aae24e9ec33660f064"
+        },
+        {
+          "file": "kmod-mhi-net-6.12.112-r1.apk",
+          "bytes": 3731,
+          "sha256": "57a59b84c5f94806d6ae0d21aefd64ab2f18784ac369ba66ee5f283328c0c9e6"
+        },
+        {
+          "file": "kmod-mhi-pci-generic-6.12.112-r1.apk",
+          "bytes": 7571,
+          "sha256": "094af33560985465730c5bb54cd1b884d24de06692f22de9fe58b9a44560e4bb"
+        },
+        {
+          "file": "kmod-mhi-wwan-ctrl-6.12.112-r1.apk",
+          "bytes": 3381,
+          "sha256": "62c2ef2388f4f1ac6df7f4f5cb93892acc7b5cb054e3002d18223402a14ca5fd"
+        },
+        {
+          "file": "kmod-mhi-wwan-mbim-6.12.112-r1.apk",
+          "bytes": 5088,
+          "sha256": "7dcc0584bf3467c0d3d8d0e06e8334e5773a0fc86ec660ad86c22629ad3d2ea2"
+        },
+        {
+          "file": "kmod-wwan-6.12.112-r1.apk",
+          "bytes": 9367,
+          "sha256": "3d072ba24d7f3b766390d2a1e795c4a5c0c17b0679a709145684e159e0d12af0"
+        }
+      ]
+    },
+    "retained_record_sha256": {
+      "build-provenance.json": "74ead198b62e2e36f3df33aed6da809ee088594b549e3a9ccbaa61f52d99d451",
+      "image-verification.json": "fd578a4f68cdd53ea1fa0e004fa983425f7f7971150a4fa6a687e71c9593902a",
+      "package-verification.json": "fa32cbfb99fc503f4f2786d4f3698614c82e673c581b278a9b99e8f3f8e8eedf",
+      "logs/source-red.json": "2c5110ad11f9b0b1c38408679b69aaac6e950e672267d1780bbef8af61fdab45",
+      "logs/source-green.json": "cb82bb62905f3c68cffe223d2ea8fc70ea241ce429590e18406e46813d4363da",
+      "logs/source-precompile.json": "cb82bb62905f3c68cffe223d2ea8fc70ea241ce429590e18406e46813d4363da",
+      "logs/build-status.txt": "ea7446b58befedebb2cd69609d17eb735633fc5887ccd690b321cdf9b0faf106",
+      "logs/toolchain.txt": "79105086f1c56dfa19ca242f7e187a2b176cdbd83d96dca194df0d4b33ce9968"
+    }
+  },
+  "new_publication_validation": {
+    "source_files_byte_identical_to_retained_inputs": true,
+    "new_compile_performed": false,
+    "device_contacted": false,
+    "hardware_revalidated": false,
+    "current_installed_state_verified": false,
+    "packaging_checks": {
+      "five_patch_hashes_match_historical_provenance": true,
+      "python_syntax": "passed",
+      "hotplug_shell_syntax": "passed on Linux via sh -n stdin; hook not executed",
+      "hardware_or_new_build_tests": false
+    }
+  },
+  "limits": [
+    "Historical full-firmware build configuration and binaries are excluded; this bundle does not reproduce that complete image.",
+    "No current hardware, driver installation, runtime connectivity, PCIe recovery or power-management behavior has been revalidated.",
+    "The hotplug script also retains its existing GL-XE3000 board guard; no new GL-XE3000 validation is claimed.",
+    "No APN/LAN provisioning, credentials, private keys, watchdog, UI or firmware binaries are included."
+  ]
+}
