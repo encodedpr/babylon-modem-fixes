@@ -1,0 +1,6 @@
+{
+  "ordered_kernel_patches": 10,
+  "reconstructed_source_files": 14,
+  "all_hashes_match_built_inputs": true,
+  "publication_runner_all_expected": true
+}

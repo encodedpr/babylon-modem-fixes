@@ -1,0 +1,27 @@
+--- a/package/kernel/linux/modules/netdevices.mk
++++ b/package/kernel/linux/modules/netdevices.mk
+@@ -2201,9 +2201,24 @@
+ $(eval $(call KernelPackage,sfc-siena))
+ 
+ 
++define KernelPackage/gnss
++  SUBMENU:=$(NETWORK_DEVICES_MENU)
++  TITLE:=GNSS receiver core
++  KCONFIG:=CONFIG_GNSS
++  FILES:=$(LINUX_DIR)/drivers/gnss/gnss.ko
++  AUTOLOAD:=$(call AutoProbe,gnss)
++endef
++
++define KernelPackage/gnss/description
++ Generic GNSS receiver core, including NMEA transport through WWAN.
++endef
++
++$(eval $(call KernelPackage,gnss))
++
+ define KernelPackage/wwan
+   SUBMENU:=$(NETWORK_DEVICES_MENU)
+   TITLE:=WWAN Driver Core
++  DEPENDS:=+kmod-gnss
+   KCONFIG:= \
+   CONFIG_WWAN \
+   CONFIG_WWAN_DEBUGFS=y

@@ -1,5 +1,9 @@
 # GL-X3000 / RM520N PCIe modem fixes
 
+## Current experimental follow-up
+
+The [GNSS/MHI follow-up](gnss-work/README.md) preserves the earlier refill work, adds the reviewed corrections and GNSS packaging, and records the real matching build and device tests. Cellular and disconnect checks passed after reload/rebind. **GNSS NMEA delivery still failed; no permanent RX-stall cure is claimed.** The older [later-work snapshot](later-work/README.md) remains historical evidence.
+
 This bundle collects existing driver and power-management fixes for a GL.iNet
 GL-X3000 with a Quectel RM520N-GL PCIe/MHI modem. The intended public repository
 is `encodedpr/babylon-modem-fixes`. These are retained upstream/community

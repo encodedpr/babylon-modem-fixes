@@ -1,0 +1,145 @@
+{
+  "source_sha256": {
+    "mhi_wwan_mbim.c": "e2c74396dd2035f10bd82865e0993bf95078e020b32e81883a519d062148386c",
+    "pci_generic.c": "849f1f8437d7d5cafa617ee3e73818d268f407b99cda542c4c44ce2715b8a6fc"
+  },
+  "helper_sha256": "04c24efd37633f72618071fbc32665ef2109c1a86c8b39018d261fd1bfe7fad4",
+  "compiler": "gcc (GCC) 16.2.1 20260810",
+  "runs": [
+    {
+      "suite": "rx",
+      "case": "partial_enomem",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "empty_enomem",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "partial_enodev",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "partial_eio",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "partial_eagain",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "legacy_empty_eio",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "allocation_empty",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "allocation_partial",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "full",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "fill",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "stop_before_worker",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "stop_at_enomem",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "allowed_remove",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "allowed_shutdown",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "already_forbidden",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "recovery_then_remove",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "repeat_forbid_then_remove",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "no_pme_remove",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "not_started_remove",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    }
+  ],
+  "passed": 19,
+  "failed": 0
+}

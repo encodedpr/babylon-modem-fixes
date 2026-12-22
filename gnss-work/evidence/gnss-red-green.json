@@ -1,0 +1,84 @@
+{
+  "scope": "captured source userspace models, not kernel/hardware races",
+  "compiler": "gcc (GCC) 16.2.1 20260810",
+  "cases": [
+    {
+      "name": "parent-red",
+      "expected_exit": 1,
+      "exit": 1,
+      "stdout": "FAIL GNSS child retains shared parent\nPASS last owner unregisters empty parent\nPASS regular child retains shared parent\n",
+      "stderr": "",
+      "script_sha256": "6bf3d7301d2f73aa37e0826f09b324eb0ffec9dd022440a98e3a42e4b56a55e1",
+      "source_sha256": "3bc41b0e676a1e46058467399a31f6de5a528718c2f6ae73330b27f0d8b4582c"
+    },
+    {
+      "name": "early-open-red",
+      "expected_exit": 1,
+      "exit": 1,
+      "stdout": "FAIL early open publishes before prepare observer\nFAIL failed prepare retains published identity\nPASS published probe identity supports retry\n",
+      "stderr": "",
+      "script_sha256": "18ed02771c4cc4c1f32e21fee400fee828da93849d15c8f32a644e7e654ce8f0",
+      "source_sha256": "ff93db23fb0979899c4a68e1d741367a943ceb48f44f142f8ad5b2ae04d50608"
+    },
+    {
+      "name": "parent-green",
+      "expected_exit": 0,
+      "exit": 0,
+      "stdout": "PASS GNSS child retains shared parent\nPASS last owner unregisters empty parent\nPASS regular child retains shared parent\n",
+      "stderr": "",
+      "script_sha256": "6bf3d7301d2f73aa37e0826f09b324eb0ffec9dd022440a98e3a42e4b56a55e1",
+      "source_sha256": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4"
+    },
+    {
+      "name": "early-open-green",
+      "expected_exit": 0,
+      "exit": 0,
+      "stdout": "PASS early open publishes before prepare observer\nPASS failed prepare retains published identity\nPASS published probe identity supports retry\n",
+      "stderr": "",
+      "script_sha256": "18ed02771c4cc4c1f32e21fee400fee828da93849d15c8f32a644e7e654ce8f0",
+      "source_sha256": "8d27b17d4f0b7ee59c359e3d742b1c4ad9f6a50a72ecfbee70881df89115adc9"
+    },
+    {
+      "name": "gnss-io-green",
+      "expected_exit": 0,
+      "exit": 0,
+      "stdout": "PASS open/remove/close balance and post-remove open rejection\nPASS fragmented writes, each allocation unwind and TX/wait failures\nPASS GNSS RX consumes once and regular RX retains its queue route\nPASS GNSS allocation/registration failure and successful unregister ownership\n",
+      "stderr": "",
+      "script_sha256": "d94626a4e3024c119b1dcb988ad0156c204bf906c0f9f45c930142d35f42d6a4",
+      "source_sha256": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4"
+    },
+    {
+      "name": "gnss-disabled-green",
+      "expected_exit": 0,
+      "exit": 0,
+      "stdout": "PASS GNSS-disabled registration rejects without GNSS backend calls\n",
+      "stderr": "",
+      "script_sha256": "5d2246eba0d949e5a2e6bc624a5c9a9b94d0a1120d6b95a91916ac1a72261340",
+      "source_sha256": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4"
+    },
+    {
+      "name": "actual-callbacks-green",
+      "expected_exit": 0,
+      "exit": 0,
+      "stdout": "PASS early start publishes before bounded inline actual DL and actual GNSS RX\nPASS overflow delivery, terminal error freeing and unchanged regular RX route\nPASS actual UL callback after submission lock release consumes once and obeys queue fullness\nPASS actual probe paused inside port publication permits early open and actual DL/WWAN/GNSS delivery\nPASS actual probe allocation and ordinary port-creation failure unwind\n",
+      "stderr": "",
+      "script_sha256": "4768fe33d889dd0fbcd9d59e82ac04b6651f84e0ea296b6728f9522575388756",
+      "source_sha256": {
+        "mhi_wwan_ctrl.green.c": "8d27b17d4f0b7ee59c359e3d742b1c4ad9f6a50a72ecfbee70881df89115adc9",
+        "wwan_core.green.c": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4"
+      }
+    },
+    {
+      "name": "regular-register-green",
+      "expected_exit": 0,
+      "exit": 0,
+      "stdout": "PASS parent allocation failure\nPASS port allocation failure releases parent\nPASS minor exhaustion releases port and parent\nPASS name allocation failure frees minor once and skips add\nPASS name collision frees minor once and skips add\nPASS device_add failure frees minor once and releases parent\nPASS success/removal balances minor, device and parent\nPASS invalid ops rejected before parent acquisition\n",
+      "stderr": "",
+      "script_sha256": "2101c76d52d54b4ed0bb9e091caaf4c9e19193a8e51b18a7b3b7cfbece0267df",
+      "source_sha256": {
+        "wwan_core.green.c": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4"
+      }
+    }
+  ],
+  "all_expected": true
+}

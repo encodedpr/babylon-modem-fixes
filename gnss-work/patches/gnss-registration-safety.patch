@@ -1,0 +1,65 @@
+Subject: [PATCH] gnss registration safety
+
+---
+diff --git a/drivers/gnss/core.c b/drivers/gnss/core.c
+--- a/drivers/gnss/core.c
++++ b/drivers/gnss/core.c
+@@ -279,25 +279,7 @@
+ }
+ EXPORT_SYMBOL_GPL(gnss_put_device);
+ 
+-int gnss_register_device(struct gnss_device *gdev)
+-{
+-	int ret;
+-
+-	/* Set a flag which can be accessed without holding the rwsem. */
+-	if (gdev->ops->write_raw != NULL)
+-		gdev->flags |= GNSS_FLAG_HAS_WRITE_RAW;
+-
+-	ret = cdev_device_add(&gdev->cdev, &gdev->dev);
+-	if (ret) {
+-		dev_err(&gdev->dev, "failed to add device: %d\n", ret);
+-		return ret;
+-	}
+-
+-	return 0;
+-}
+-EXPORT_SYMBOL_GPL(gnss_register_device);
+-
+-void gnss_deregister_device(struct gnss_device *gdev)
++static void gnss_disconnect(struct gnss_device *gdev)
+ {
+ 	down_write(&gdev->rwsem);
+ 	gdev->disconnected = true;
+@@ -306,6 +288,31 @@
+ 		gdev->ops->close(gdev);
+ 	}
+ 	up_write(&gdev->rwsem);
++}
++
++int gnss_register_device(struct gnss_device *gdev)
++{
++	int ret;
++
++	/* Set a flag which can be accessed without holding the rwsem. */
++	if (gdev->ops->write_raw != NULL)
++		gdev->flags |= GNSS_FLAG_HAS_WRITE_RAW;
++
++	ret = cdev_device_add(&gdev->cdev, &gdev->dev);
++	if (ret) {
++		/* An early open can succeed even when registration fails. */
++		gnss_disconnect(gdev);
++		dev_err(&gdev->dev, "failed to add device: %d\n", ret);
++		return ret;
++	}
++
++	return 0;
++}
++EXPORT_SYMBOL_GPL(gnss_register_device);
++
++void gnss_deregister_device(struct gnss_device *gdev)
++{
++	gnss_disconnect(gdev);
+ 
+ 	cdev_device_del(&gdev->cdev, &gdev->dev);
+ }

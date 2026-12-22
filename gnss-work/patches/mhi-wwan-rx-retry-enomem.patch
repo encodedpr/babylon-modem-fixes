@@ -1,0 +1,16 @@
+Subject: [PATCH] mhi wwan rx retry enomem
+
+---
+diff --git a/drivers/net/wwan/mhi_wwan_mbim.c b/drivers/net/wwan/mhi_wwan_mbim.c
+--- a/drivers/net/wwan/mhi_wwan_mbim.c
++++ b/drivers/net/wwan/mhi_wwan_mbim.c
+@@ -476,7 +476,8 @@
+ 	}
+ 
+ 	/* If we're still starved of rx buffers, reschedule later */
+-	if (alloc_failed || mhi_get_free_desc_count(mdev, DMA_FROM_DEVICE) == mbim->rx_queue_sz)
++	if (alloc_failed || err == -ENOMEM ||
++	    mhi_get_free_desc_count(mdev, DMA_FROM_DEVICE) == mbim->rx_queue_sz)
+ 		mhi_mbim_schedule_refill(mbim, HZ / 2);
+ }
+ 

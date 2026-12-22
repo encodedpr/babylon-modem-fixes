@@ -1,0 +1,5 @@
+patches/gnss-registration-safety.patch
+patches/mhi-pci-remove-pm.patch
+patches/mhi-wwan-rx-retry-enomem.patch
+patches/wwan-gnss-lifetime.patch
+patches/wwan-mhi-nmea-publication.patch

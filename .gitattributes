@@ -1,0 +1,3 @@
+* text eol=lf
+# Preserve the exact previously tested guest fixture bytes.
+later-work/vm-tests/mhi_mbim_fixture.inc -text

@@ -1,0 +1,145 @@
+{
+  "source_sha256": {
+    "mhi_wwan_mbim.c": "a3620b5364f314b071bd4c315788849d575e77f694e6edb98a7c2fc60ecda68d",
+    "pci_generic.c": "aa6e0bbbea5a20750078c00f505294e406980b1d1e627e51299e66cd2f3a7ac7"
+  },
+  "helper_sha256": "04c24efd37633f72618071fbc32665ef2109c1a86c8b39018d261fd1bfe7fad4",
+  "compiler": "gcc (GCC) 16.2.1 20260810",
+  "runs": [
+    {
+      "suite": "rx",
+      "case": "partial_enomem",
+      "exit": 1,
+      "output": "ASSERTION: scheduled==1\n",
+      "classification": "behavioral assertion"
+    },
+    {
+      "suite": "rx",
+      "case": "empty_enomem",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "partial_enodev",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "partial_eio",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "partial_eagain",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "legacy_empty_eio",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "allocation_empty",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "allocation_partial",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "full",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "fill",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "stop_before_worker",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "rx",
+      "case": "stop_at_enomem",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "allowed_remove",
+      "exit": 1,
+      "output": "ASSERTION: !unsafe && !dev.dev.runtime_auto\n",
+      "classification": "behavioral assertion"
+    },
+    {
+      "suite": "pm",
+      "case": "allowed_shutdown",
+      "exit": 1,
+      "output": "ASSERTION: !unsafe && !dev.dev.runtime_auto\n",
+      "classification": "behavioral assertion"
+    },
+    {
+      "suite": "pm",
+      "case": "already_forbidden",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "recovery_then_remove",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "repeat_forbid_then_remove",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "suite": "pm",
+      "case": "no_pme_remove",
+      "exit": 1,
+      "output": "ASSERTION: !unsafe && !dev.dev.runtime_auto\n",
+      "classification": "behavioral assertion"
+    },
+    {
+      "suite": "pm",
+      "case": "not_started_remove",
+      "exit": 1,
+      "output": "ASSERTION: !unsafe && !dev.dev.runtime_auto\n",
+      "classification": "behavioral assertion"
+    }
+  ],
+  "passed": 14,
+  "failed": 5
+}

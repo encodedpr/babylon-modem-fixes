@@ -1,5 +1,7 @@
 # Later MHI work: experimental review bundle
 
+**Historical snapshot.** The new [GNSS/MHI follow-up](../gnss-work/README.md) contains the subsequent source changes, matching build, recipe integration and successful cellular/lifecycle tests. Its NMEA stream failure remains open. Statements about latest/current or unfinished work below describe this older snapshot.
+
 This directory supplements the earlier five-file GL-X3000/RM520N baseline in
 `encodedpr/babylon-modem-fixes`. That baseline alone does not describe the
 currently tested driver. This is an experimental investigation snapshot, not a confirmed RX-stall fix
@@ -25,7 +27,7 @@ allocation failure. Partial queue failures are not newly retried. A full ring
 with no completions is not established as fixed; a full-ring message is a
 buffer-queue observation, not evidence of packet reception.
 
-## Latest normal-traffic result: failed
+## Earlier normal-traffic result: failed
 
 The latest recorded device observation matched the retained module file
 hashes recorded in `STATUS.json`. With IPv4 mark `0x200` routing through

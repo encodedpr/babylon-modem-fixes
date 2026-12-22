@@ -1,0 +1,157 @@
+#include <assert.h>
+#include <errno.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/types.h>
+typedef long long loff_t;
+#define __user
+#define ERESTARTSYS 512
+#define GNSS_FLAG_HAS_WRITE_RAW 1
+#define GNSS_WRITE_BUF_SIZE 1024
+#define container_of(p,t,m) ((t *)((char *)(p)-offsetof(t,m)))
+struct device { int refs; };
+struct cdev { int unused; };
+struct inode { struct cdev *i_cdev; };
+struct file { void *private_data; int f_flags; };
+struct gnss_device;
+struct gnss_operations {
+ int (*open)(struct gnss_device *);
+ void (*close)(struct gnss_device *);
+ ssize_t (*write_raw)(struct gnss_device *,const unsigned char *,size_t);
+};
+struct gnss_device {
+ struct cdev cdev; struct device dev; const struct gnss_operations *ops;
+ int rwsem,write_mutex,read_fifo,read_queue,count,flags;
+ bool disconnected; unsigned char write_buf[GNSS_WRITE_BUF_SIZE];
+};
+static struct gnss_device gdev;
+static struct inode node;
+static struct file early_file;
+static int early_mode,add_error,early_ret,open_error;
+static int ctx_valid=1,invalid_access,opens,closes,writes,write_bytes,wakes,resets,deletes,released;
+static int writer,readers,mutex_held,copy_fault,mutex_interrupt,disconnect_at_mutex,write_failure_call;
+static int cdev_device_add(struct cdev *,struct device *);
+static void gnss_deregister_device(struct gnss_device *); /* actual declaration below is public */
+static void get_device(struct device *d) { assert(d->refs>0); d->refs++; }
+static void put_device(struct device *d) { assert(d->refs>0); if(--d->refs==0) released++; }
+static void stream_open(struct inode *i,struct file *f) {}
+static void down_write(int *s) { assert(!writer && !readers); writer=1; }
+static void up_write(int *s) { assert(writer); writer=0; }
+static void down_read(int *s) { assert(!writer); readers++; }
+static void up_read(int *s) { assert(readers>0); readers--; }
+static void kfifo_reset(int *f) { assert(writer); resets++; }
+static void wake_up_interruptible(int *q) { assert(writer); wakes++; }
+static int mutex_lock_interruptible(int *m) {
+ assert(!mutex_held);
+ if(mutex_interrupt) return -EINTR;
+ mutex_held=1;
+ if(disconnect_at_mutex) { disconnect_at_mutex=0; gnss_deregister_device(&gdev); ctx_valid=0; }
+ return 0;
+}
+static void mutex_unlock(int *m) { assert(mutex_held); mutex_held=0; }
+static int copy_from_user(void *dest,const void *src,size_t n) {
+ if(copy_fault) return 1;
+ memcpy(dest,src,n);
+ return 0;
+}
+#define dev_err(...) ((void)0)
+static void cdev_device_del(struct cdev *c,struct device *d) { deletes++; }
+static int backend_open(struct gnss_device *g) {
+ assert(writer); if(!ctx_valid) { invalid_access++; return -EFAULT; }
+ opens++; return open_error;
+}
+static void backend_close(struct gnss_device *g) {
+ assert(writer); if(!ctx_valid) invalid_access++; closes++;
+}
+static ssize_t backend_write(struct gnss_device *g,const unsigned char *buf,size_t n) {
+ assert(readers && mutex_held);
+ if(!ctx_valid) { invalid_access++; return -EFAULT; }
+ writes++; if(writes==write_failure_call) return -EIO;
+ write_bytes+=(int)n; return n;
+}
+/* CAPTURED_FUNCTIONS */
+static int cdev_device_add(struct cdev *c,struct device *d) {
+ if(early_mode) early_ret=gnss_open(&node,&early_file);
+ return add_error;
+}
+#define CHECK(v) do { if(!(v)) { fprintf(stderr,"ASSERTION: %s\n",#v); return 1; } } while(0)
+int main(int argc,char **argv) {
+ static const struct gnss_operations ops={backend_open,backend_close,backend_write};
+ static char payload[2049]; struct file f={0},f2={0}; loff_t pos=0;
+ assert(argc==2); const char *which=argv[1];
+ gdev.dev.refs=1; gdev.ops=&ops; node.i_cdev=&gdev.cdev;
+ if(!strncmp(which,"failure_early_",14)) {
+  early_mode=1; add_error=-EIO;
+  CHECK(gnss_register_device(&gdev)==-EIO && early_ret==0);
+  CHECK(gdev.count==1 && gdev.dev.refs==2 && deletes==0 && opens==1);
+  if(!strcmp(which,"failure_early_disconnect")) {
+   CHECK(gdev.disconnected && closes==1 && wakes==1 && !invalid_access);
+  }
+  /* The transport probe now drops its original reference and backing context. */
+  ctx_valid=0; put_device(&gdev.dev);
+  if(!strcmp(which,"failure_early_late_open")) {
+   CHECK(gnss_open(&node,&f)==-ENODEV && gdev.dev.refs==1 && !invalid_access);
+  } else if(!strcmp(which,"failure_early_late_write")) {
+   CHECK(gnss_write(&early_file,payload,1,&pos)==-EIO && writes==0 && !invalid_access);
+  }
+  CHECK(gnss_release(&node,&early_file)==0);
+  CHECK(closes==1 && !invalid_access && released==1 && gdev.dev.refs==0 && deletes==0);
+ } else if(!strcmp(which,"failure_no_open")) {
+  add_error=-EIO; CHECK(gnss_register_device(&gdev)==-EIO);
+  CHECK(!opens && !closes && !wakes && !deletes && gdev.dev.refs==1);
+  put_device(&gdev.dev); CHECK(released==1);
+ } else if(!strcmp(which,"failure_failed_open")) {
+  early_mode=1; add_error=-EIO; open_error=-EIO;
+  CHECK(gnss_register_device(&gdev)==-EIO && early_ret==-EIO);
+  CHECK(opens==1 && !closes && !wakes && !deletes && gdev.count==0 && gdev.dev.refs==1);
+  put_device(&gdev.dev); CHECK(released==1);
+ } else {
+  if(!strcmp(which,"success_early_open")) early_mode=1;
+  CHECK(gnss_register_device(&gdev)==0 && !deletes && (gdev.flags & GNSS_FLAG_HAS_WRITE_RAW));
+  if(!strcmp(which,"deregister_closed")) {
+   gnss_deregister_device(&gdev); CHECK(gdev.disconnected && deletes==1 && !closes && !wakes);
+   put_device(&gdev.dev); CHECK(released==1);
+  } else if(!strcmp(which,"success_early_open")) {
+   CHECK(early_ret==0 && opens==1 && gdev.dev.refs==2);
+   gnss_deregister_device(&gdev); ctx_valid=0; put_device(&gdev.dev);
+   CHECK(closes==1 && wakes==1 && deletes==1 && gdev.disconnected);
+   CHECK(gnss_write(&early_file,payload,1,&pos)==-EIO);
+   CHECK(gnss_release(&node,&early_file)==0 && !invalid_access && released==1 && closes==1);
+  } else {
+   CHECK(gnss_open(&node,&f)==0 && opens==1 && gdev.count==1 && gdev.dev.refs==2);
+   if(!strcmp(which,"deregister_open")) {
+    CHECK(gnss_open(&node,&f2)==0 && opens==1 && gdev.count==2 && gdev.dev.refs==3);
+    gnss_deregister_device(&gdev); ctx_valid=0; put_device(&gdev.dev);
+    CHECK(gdev.disconnected && closes==1 && wakes==1 && deletes==1 && gdev.dev.refs==2);
+    CHECK(gnss_write(&f,payload,1,&pos)==-EIO);
+    CHECK(gnss_open(&node,&early_file)==-ENODEV && gdev.dev.refs==2);
+    CHECK(gnss_release(&node,&f)==0 && gnss_release(&node,&f2)==0);
+    CHECK(!invalid_access && closes==1 && released==1 && gdev.dev.refs==0);
+   } else {
+    if(!strcmp(which,"success_open_close")) {
+     CHECK(gnss_open(&node,&f2)==0 && opens==1 && gdev.count==2);
+     CHECK(gnss_write(&f,payload,sizeof(payload),&pos)==sizeof(payload));
+     CHECK(writes==3 && write_bytes==sizeof(payload));
+     CHECK(gnss_release(&node,&f2)==0 && !closes && gdev.count==1);
+    } else if(!strcmp(which,"write_disconnect_recheck")) {
+     disconnect_at_mutex=1;
+     CHECK(gnss_write(&f,payload,1,&pos)==-EIO && !writes && !invalid_access && closes==1);
+    } else if(!strcmp(which,"write_copy_fault")) {
+     copy_fault=1; CHECK(gnss_write(&f,payload,1,&pos)==-EFAULT && !writes);
+    } else if(!strcmp(which,"write_interrupted")) {
+     mutex_interrupt=1; CHECK(gnss_write(&f,payload,1,&pos)==-ERESTARTSYS && !writes);
+    } else if(!strcmp(which,"write_partial_error")) {
+     write_failure_call=2; CHECK(gnss_write(&f,payload,sizeof(payload),&pos)==1024);
+     CHECK(writes==2 && write_bytes==1024);
+    } else return 2;
+    CHECK(gnss_release(&node,&f)==0 && closes==1 && !invalid_access);
+    CHECK(gdev.dev.refs==1 && !writer && !readers && !mutex_held);
+    put_device(&gdev.dev); CHECK(gdev.dev.refs==0 && released==1);
+   }
+  }
+ }
+ CHECK(!writer && !readers && !mutex_held);
+ return 0;
+}

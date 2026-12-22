@@ -1,0 +1,210 @@
+{
+  "base": {
+    "openwrt_commit": "64900e756efa667774214f9c6b17c113222e01f7",
+    "kernel_release": "6.12.112",
+    "arch": "aarch64",
+    "preceding_review_commit": "929b2a3ed8a0f71769cfe8d575c251760989283f"
+  },
+  "source_sha256": {
+    "drivers/bus/mhi/host/init.c": "9ec544d2e0090e04433cac03cbde68160b60817256ed20b39454335523cd7fe4",
+    "drivers/bus/mhi/host/main.c": "fe393ddd485c73a16c2661af80facc654526a7e5151838b7f7cd140ef2fb2688",
+    "drivers/bus/mhi/host/pci_generic.c": "849f1f8437d7d5cafa617ee3e73818d268f407b99cda542c4c44ce2715b8a6fc",
+    "drivers/bus/mhi/host/pm.c": "4c4365af250591c7a03bf72db46a07be3f61d9214a298a0fd938bfafc9d1079f",
+    "drivers/gnss/core.c": "810ebd6b7d29051d2cac1091a25ba704467a19088547344410729624fd763d7e",
+    "drivers/gnss/Kconfig": "481ec160d3151146ef7d96be878396645373ae114fcac9aaed172e3d21684520",
+    "drivers/gnss/Makefile": "96418b42278203c4f544c35aabab4b89c0af0b3414f6164c26786b98e7e6043d",
+    "drivers/net/wwan/Kconfig": "afb8ac60dc1fecd9cba3a183d821b29782e39832302598017dea2ead243c0e57",
+    "drivers/net/wwan/Makefile": "dd80a596b8454b1e09c18d01d46ac5abcba40057c339c07dfc9b7f2e612d8724",
+    "drivers/net/wwan/mhi_wwan_ctrl.c": "8d27b17d4f0b7ee59c359e3d742b1c4ad9f6a50a72ecfbee70881df89115adc9",
+    "drivers/net/wwan/mhi_wwan_mbim.c": "e2c74396dd2035f10bd82865e0993bf95078e020b32e81883a519d062148386c",
+    "drivers/net/wwan/wwan_core.c": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4",
+    "include/linux/gnss.h": "2eb4bd46f5f66438c8b29c38e3db5a99603cac31c22011f799118876395cae4e",
+    "include/linux/wwan.h": "c4047232cbefef908ec95324c524e9ce7282ec2d377a83eea6b2d8a173f60984"
+  },
+  "build": {
+    "compiler": "OpenWrt GCC 14.3.0 musl",
+    "execution_host_role": "designated Linux build host",
+    "completed_utc": "2026-12-22T14:02:08Z",
+    "make_options": [
+      "-j2",
+      "ARCH=arm64",
+      "W=1"
+    ],
+    "targets": [
+      "modules_prepare",
+      "M=drivers/gnss modules",
+      "M=drivers/net/wwan modules",
+      "M=drivers/bus/mhi/host modules",
+      "M=drivers/usb/class modules"
+    ],
+    "extra_symbols": "GNSS Module.symvers supplied for WWAN and USB control builds",
+    "disk_backed_source_output_and_tmp": true,
+    "free_reserve_gib": 40,
+    "network_disabled": true,
+    "original_tree_unchanged": true,
+    "base_config_sha256": "02df96fded202a6f1ebdc6309c2a189ac29a37062f4f486c574985f4b96c8b62",
+    "resolved_config_sha256": "b48f7def45e35be4255a0f981296547ff6a056a1edf80adca3ff3e8d81bc74cc",
+    "config_added_lines": [
+      "# CONFIG_GNSS_MTK_SERIAL is not set",
+      "# CONFIG_GNSS_SIRF_SERIAL is not set",
+      "# CONFIG_GNSS_UBX_SERIAL is not set",
+      "# CONFIG_GNSS_USB is not set",
+      "CONFIG_GNSS=m"
+    ],
+    "config_removed_lines": [
+      "# CONFIG_GNSS is not set"
+    ],
+    "output_sha256": {
+      "gnss.ko": "8f97bde2823cda7b92bb818782369107e90a90d7c1572cb11fe27a3d1bde6ad4",
+      "wwan.ko": "347f567503cf6a576f0cfc69e9faf52b95ca963b1cb3fbc85882ef937b55933a",
+      "mhi_wwan_ctrl.ko": "c198ae1e9e2bb6ba9d6cedd14ccd99a560e27eed47956dedede59ae2a3a2b6a3",
+      "mhi_wwan_mbim.ko": "b4d2ffa986449bfb4ad1f5ea6f62d053fe7d4aecd406e2bbd1b85fefb10b3fca",
+      "mhi_pci_generic.ko": "2bae754668787a5e755b0323debff3146368518101922c10d5b572f57c15987e",
+      "mhi.ko": "8451588e5d5bae5bc2a53f2e80e46d4124b93d1f3633ee9074f39a5d98277e3b",
+      "cdc-wdm.ko": "221221c548a374bf00fd566c58d0b2c1cb30417a2a29815265aebdb11a07233d"
+    },
+    "selected_modules": [
+      "gnss.ko",
+      "wwan.ko",
+      "mhi_wwan_ctrl.ko",
+      "mhi_wwan_mbim.ko",
+      "mhi_pci_generic.ko"
+    ],
+    "modversions": false,
+    "unresolved_imports": [],
+    "warnings": "Existing kernel-doc and MODULE_DESCRIPTION warnings; no compile/link/modpost failure."
+  },
+  "configuration_matrix": [
+    {
+      "profile": "gnss-off",
+      "state": "GNSS disabled WWAN modules compiled without GNSS imports",
+      "resolved": {
+        "GNSS": "n",
+        "WWAN": "m",
+        "MHI_BUS": "m",
+        "MHI_WWAN_CTRL": "m",
+        "MHI_WWAN_MBIM": "m"
+      },
+      "source_sha256": {
+        "drivers/net/wwan/wwan_core.c": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4",
+        "drivers/net/wwan/mhi_wwan_ctrl.c": "8d27b17d4f0b7ee59c359e3d742b1c4ad9f6a50a72ecfbee70881df89115adc9",
+        "drivers/net/wwan/mhi_wwan_mbim.c": "e2c74396dd2035f10bd82865e0993bf95078e020b32e81883a519d062148386c",
+        "drivers/net/wwan/Kconfig": "afb8ac60dc1fecd9cba3a183d821b29782e39832302598017dea2ead243c0e57",
+        "include/linux/wwan.h": "c4047232cbefef908ec95324c524e9ce7282ec2d377a83eea6b2d8a173f60984",
+        "drivers/bus/mhi/host/pm.c": "4c4365af250591c7a03bf72db46a07be3f61d9214a298a0fd938bfafc9d1079f",
+        "drivers/bus/mhi/host/main.c": "fe393ddd485c73a16c2661af80facc654526a7e5151838b7f7cd140ef2fb2688",
+        "drivers/bus/mhi/host/pci_generic.c": "849f1f8437d7d5cafa617ee3e73818d268f407b99cda542c4c44ce2715b8a6fc",
+        "drivers/gnss/core.c": "810ebd6b7d29051d2cac1091a25ba704467a19088547344410729624fd763d7e"
+      }
+    },
+    {
+      "profile": "builtin",
+      "state": "GNSS and WWAN built-in objects compiled; no full kernel link claimed",
+      "resolved": {
+        "GNSS": "y",
+        "WWAN": "y",
+        "MHI_BUS": "y",
+        "MHI_WWAN_CTRL": "y",
+        "MHI_WWAN_MBIM": "y"
+      },
+      "source_sha256": {
+        "drivers/net/wwan/wwan_core.c": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4",
+        "drivers/net/wwan/mhi_wwan_ctrl.c": "8d27b17d4f0b7ee59c359e3d742b1c4ad9f6a50a72ecfbee70881df89115adc9",
+        "drivers/net/wwan/mhi_wwan_mbim.c": "e2c74396dd2035f10bd82865e0993bf95078e020b32e81883a519d062148386c",
+        "drivers/net/wwan/Kconfig": "afb8ac60dc1fecd9cba3a183d821b29782e39832302598017dea2ead243c0e57",
+        "include/linux/wwan.h": "c4047232cbefef908ec95324c524e9ce7282ec2d377a83eea6b2d8a173f60984",
+        "drivers/bus/mhi/host/pm.c": "4c4365af250591c7a03bf72db46a07be3f61d9214a298a0fd938bfafc9d1079f",
+        "drivers/bus/mhi/host/main.c": "fe393ddd485c73a16c2661af80facc654526a7e5151838b7f7cd140ef2fb2688",
+        "drivers/bus/mhi/host/pci_generic.c": "849f1f8437d7d5cafa617ee3e73818d268f407b99cda542c4c44ce2715b8a6fc",
+        "drivers/gnss/core.c": "810ebd6b7d29051d2cac1091a25ba704467a19088547344410729624fd763d7e"
+      }
+    },
+    {
+      "profile": "invalid-mix",
+      "state": "invalid built-in WWAN/modular GNSS request rejected or downgraded by Kconfig",
+      "resolved": {
+        "GNSS": "m",
+        "WWAN": "m",
+        "MHI_BUS": "m",
+        "MHI_WWAN_CTRL": "m",
+        "MHI_WWAN_MBIM": "m"
+      },
+      "source_sha256": {
+        "drivers/net/wwan/wwan_core.c": "926e953f56334d3db86cb5effb26aab5ec4909e87b352e11724d5af10484b1f4",
+        "drivers/net/wwan/mhi_wwan_ctrl.c": "8d27b17d4f0b7ee59c359e3d742b1c4ad9f6a50a72ecfbee70881df89115adc9",
+        "drivers/net/wwan/mhi_wwan_mbim.c": "e2c74396dd2035f10bd82865e0993bf95078e020b32e81883a519d062148386c",
+        "drivers/net/wwan/Kconfig": "afb8ac60dc1fecd9cba3a183d821b29782e39832302598017dea2ead243c0e57",
+        "include/linux/wwan.h": "c4047232cbefef908ec95324c524e9ce7282ec2d377a83eea6b2d8a173f60984",
+        "drivers/bus/mhi/host/pm.c": "4c4365af250591c7a03bf72db46a07be3f61d9214a298a0fd938bfafc9d1079f",
+        "drivers/bus/mhi/host/main.c": "fe393ddd485c73a16c2661af80facc654526a7e5151838b7f7cd140ef2fb2688",
+        "drivers/bus/mhi/host/pci_generic.c": "849f1f8437d7d5cafa617ee3e73818d268f407b99cda542c4c44ce2715b8a6fc",
+        "drivers/gnss/core.c": "810ebd6b7d29051d2cac1091a25ba704467a19088547344410729624fd763d7e"
+      }
+    }
+  ],
+  "hardware": {
+    "observed_utc": "2026-12-22T14:40:31Z",
+    "device": "GL-X3000 / RM520N-GL",
+    "pci_id": "17cb:0308",
+    "subsystem_id": "17cb:5201",
+    "firmware": "RM520NGLAAR03A03M4G",
+    "module_activation": "passed",
+    "ipv4_ping_https": "passed",
+    "ipv6_ping_https": "passed",
+    "dual_stack_probe_rounds": 10,
+    "soak_limit": "Final round resumed after SSH termination; not an uninterrupted background-job test.",
+    "nmea_only_disconnect_with_open_reader": "passed",
+    "pci_controller_disconnect_with_open_reader": "passed",
+    "controller_harness_limit": "First readiness assertion was too early; corrected bounded wait passed in second run.",
+    "gnss_node_type": "NMEA",
+    "gnss_receiver_enabled": true,
+    "existing_outport": "usbnmea",
+    "existing_nmeasrc": 1,
+    "existing_gpsnmeatype": 31,
+    "gnss_nv_settings_changed": false,
+    "nmea_channel_open_close_states": [
+      "0x2",
+      "0x0"
+    ],
+    "nmea_samples_seconds": [
+      20,
+      20,
+      60,
+      10
+    ],
+    "nmea_bytes_received": 0,
+    "nmea_delivery": "failed",
+    "position_fix": "not established",
+    "generic_qmi_location_enable": "InvalidArgument",
+    "new_kernel_fault_matches": 0,
+    "preexisting_boot_taint": 4640,
+    "boot_limit": "Earlier bad-page/RSS faults and PCI warning predated activation.",
+    "persistent_network_config_unchanged": true,
+    "mtu": 1472,
+    "manager_restored": true,
+    "watchdog_intentionally_stopped": true,
+    "router_reboot": false,
+    "usb_reset": false,
+    "firmware_or_sim_apn_radio_mode_change": false,
+    "long_term_stall_elimination": "not established"
+  },
+  "release_limits": [
+    "Direct modules, not APK installation",
+    "Full package/image build and signing not performed",
+    "Reboot persistence not tested",
+    "Old guest KUnit results do not test these new GNSS paths"
+  ],
+  "gnss_diagnostic_followup": {
+    "observed_utc": "2026-12-22T14:56:45Z",
+    "query_only": true,
+    "gnssconfig": 1,
+    "at_gga_checksum_valid": true,
+    "at_gga_fix_quality": 0,
+    "at_gga_time_present": false,
+    "at_gga_satellite_count": null,
+    "at_gsv_result": "OK without parsed GSV sentence",
+    "cellular_ifindex_unchanged": true,
+    "gnss_nv_settings_changed": false,
+    "limit": "No-fix AT data and silent MHI stream do not isolate RF, firmware, or host cause"
+  }
+}

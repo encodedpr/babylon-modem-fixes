@@ -1,0 +1,67 @@
+{
+  "scope": "Captured-function models; not kernel/DMA/VFS concurrency",
+  "compiler": "gcc (GCC) 16.2.1 20260810",
+  "runs": [
+    {
+      "name": "parent-red",
+      "exit": 1,
+      "log_sha256": "7f5de9e3825f51092e7e573ad5f541b1d10ba93ebd87aa2b3e30faad2082bca8"
+    },
+    {
+      "name": "early-open-red",
+      "exit": 1,
+      "log_sha256": "f786ee79cadc805e58f062cbeb80aa8032cf4b01602c116217e8a2fabb033578"
+    },
+    {
+      "name": "parent-green",
+      "exit": 0,
+      "log_sha256": "19927955092d2218a87bece780787825cf116c4129f808968352c0e915117d90"
+    },
+    {
+      "name": "early-open-green",
+      "exit": 0,
+      "log_sha256": "239085a49b037a06248b3c085bd036da3483545d7aafca89140e2af9a0f21ca0"
+    },
+    {
+      "name": "gnss-io-green",
+      "exit": 0,
+      "log_sha256": "7d367eae237e33a5231d11625163af61d36583f7eafe2245add4da0a8cc62600"
+    },
+    {
+      "name": "gnss-disabled-green",
+      "exit": 0,
+      "log_sha256": "aee4f1419818013aea2b7ac55dd232c616ad4fc674e1267ac21e1e1a69d6fb9c"
+    },
+    {
+      "name": "actual-callbacks-green",
+      "exit": 0,
+      "log_sha256": "c41798586b2002b5366f01012ca4eb573fc36734d0a94618c342356275d0a602"
+    },
+    {
+      "name": "regular-register-green",
+      "exit": 0,
+      "log_sha256": "b6724ae652c9880f486513f1e822aadd217975b8aec8eb7355193e4939407e65"
+    },
+    {
+      "name": "rx-pm-red",
+      "exit": 1,
+      "log_sha256": "dbd4b6d24e07be0764c631e83206930556bfe0b0a886b178c998a7bd53ca2bd7"
+    },
+    {
+      "name": "rx-pm-green",
+      "exit": 0,
+      "log_sha256": "024cc75ce463676274522831698131c29e03e332ed7b5b1cf446ea028eade24b"
+    },
+    {
+      "name": "register-red",
+      "exit": 1,
+      "log_sha256": "19a1e57ec74ce1f0ecbdd0ce47d533c8732f97fd1f9e4638102afcf1090d5fa6"
+    },
+    {
+      "name": "register-green",
+      "exit": 0,
+      "log_sha256": "d103787340d3a5fa610b24fcb4b98d52ba73c9af761a80ad1aeb010eae371aad"
+    }
+  ],
+  "all_expected": true
+}

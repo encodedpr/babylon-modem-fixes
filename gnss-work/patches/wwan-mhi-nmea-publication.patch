@@ -1,0 +1,51 @@
+Subject: [PATCH] wwan mhi nmea publication
+
+---
+diff --git a/drivers/net/wwan/mhi_wwan_ctrl.c b/drivers/net/wwan/mhi_wwan_ctrl.c
+--- a/drivers/net/wwan/mhi_wwan_ctrl.c
++++ b/drivers/net/wwan/mhi_wwan_ctrl.c
+@@ -109,6 +109,9 @@
+ 	struct mhi_wwan_dev *mhiwwan = wwan_port_get_drvdata(port);
+ 	int ret;
+ 
++	/* Open can race with publication of the newly created GNSS device. */
++	cmpxchg(&mhiwwan->wwan_port, NULL, port);
++
+ 	/* Start mhi device's channel(s) */
+ 	ret = mhi_prepare_for_transfer(mhiwwan->mhi_dev);
+ 	if (ret)
+@@ -170,7 +173,7 @@
+ 			   struct mhi_result *mhi_result)
+ {
+ 	struct mhi_wwan_dev *mhiwwan = dev_get_drvdata(&mhi_dev->dev);
+-	struct wwan_port *port = mhiwwan->wwan_port;
++	struct wwan_port *port = READ_ONCE(mhiwwan->wwan_port);
+ 	struct sk_buff *skb = mhi_result->buf_addr;
+ 
+ 	dev_dbg(&mhi_dev->dev, "%s: status: %d xfer_len: %zu\n", __func__,
+@@ -190,7 +193,7 @@
+ 			   struct mhi_result *mhi_result)
+ {
+ 	struct mhi_wwan_dev *mhiwwan = dev_get_drvdata(&mhi_dev->dev);
+-	struct wwan_port *port = mhiwwan->wwan_port;
++	struct wwan_port *port = READ_ONCE(mhiwwan->wwan_port);
+ 	struct sk_buff *skb = mhi_result->buf_addr;
+ 
+ 	dev_dbg(&mhi_dev->dev, "%s: status: %d receive_len: %zu\n", __func__,
+@@ -243,7 +246,7 @@
+ 		return PTR_ERR(port);
+ 	}
+ 
+-	mhiwwan->wwan_port = port;
++	cmpxchg(&mhiwwan->wwan_port, NULL, port);
+ 
+ 	return 0;
+ };
+@@ -260,6 +263,7 @@
+ 	{ .chan = "DUN", .driver_data = WWAN_PORT_AT },
+ 	{ .chan = "DUN2", .driver_data = WWAN_PORT_AT },
+ 	{ .chan = "MBIM", .driver_data = WWAN_PORT_MBIM },
++	{ .chan = "NMEA", .driver_data = WWAN_PORT_NMEA },
+ 	{ .chan = "QMI", .driver_data = WWAN_PORT_QMI },
+ 	{ .chan = "DIAG", .driver_data = WWAN_PORT_QCDM },
+ 	{ .chan = "FIREHOSE", .driver_data = WWAN_PORT_FIREHOSE },

@@ -1,0 +1,96 @@
+{
+  "source_sha256": "810ebd6b7d29051d2cac1091a25ba704467a19088547344410729624fd763d7e",
+  "helpers_sha256": {
+    "check_register.py": "4e57f311cdd86f95060572f189b008824dd92daa44ae650160400e3b1ef526ac",
+    "harness.c.in": "7a41b51527f83265d7c1f6895ad4925f8b743afc4437d165b804d693b1c9ab6b"
+  },
+  "compiler": "gcc (GCC) 16.2.1 20260810",
+  "cases": [
+    {
+      "case": "failure_early_disconnect",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "failure_early_late_open",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "failure_early_late_write",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "failure_early_late_release",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "failure_no_open",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "failure_failed_open",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "success_open_close",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "success_early_open",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "deregister_open",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "deregister_closed",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "write_disconnect_recheck",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "write_copy_fault",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "write_interrupted",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    },
+    {
+      "case": "write_partial_error",
+      "exit": 0,
+      "output": "",
+      "classification": "pass"
+    }
+  ],
+  "passed": 14,
+  "failed": 0
+}
