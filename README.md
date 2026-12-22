@@ -1,5 +1,9 @@
 # GL-X3000 / RM520N PCIe modem fixes
 
+## Newer modem investigation
+
+The five retained inputs below are the historical baseline. Later SYS_ERR/registration backports, diagnostics, RX counters and refill/teardown work, the exact candidate source, three rerun model suites and completed guest KUnit fixtures are preserved [on the experimental review branch](https://github.com/encodedpr/babylon-modem-fixes/tree/investigation/mhi-rx-refill/later-work). The latest bounded live cellular test failed: TX advanced while RX and receive completions stayed unchanged. This is not a confirmed RX-stall fix; GNSS/NMEA remains unfinished. No rollback or device change was performed during this publication.
+
 This bundle collects existing driver and power-management fixes for a GL.iNet
 GL-X3000 with a Quectel RM520N-GL PCIe/MHI modem. The intended public repository
 is `encodedpr/babylon-modem-fixes`. These are retained upstream/community
