@@ -1,0 +1,33 @@
+{
+  "started_utc": "2026-12-22T13:23:04.478075+00:00",
+  "completed_utc": "2026-12-22T13:23:05.443271+00:00",
+  "source_sha256": "a3620b5364f314b071bd4c315788849d575e77f694e6edb98a7c2fc60ecda68d",
+  "helper_sha256": {
+    "test_partial_retry.py": "f36813b541ed266baedfce201634671f8fdcbc5412608da9247d2cab8621cb84",
+    "test_refill.py": "3f15db454a46f35de15de3d3ae7c79a7dbe7b66f9a4a0e3a071f02f70a9bb1e3",
+    "test_rx_counters.py": "82ee626d5bf89ddb13ff952c39f10d89da52e09ac79fcf061d2a13e49fe16d25"
+  },
+  "compiler": "gcc (GCC) 16.2.1 20260810",
+  "runs": [
+    {
+      "name": "test_partial_retry.py",
+      "exit": 0,
+      "log_sha256": "b1af4af89487ca3177d6a9fec4b38877d20ff21ce2b1967beb3bcf7f9f16fd64",
+      "output": "PASS: empty and partial allocation/queue failures, no completion, and modeled callback refill\nPASS: actual callback schedules at half-free threshold and returns on ENOTCONN\nPASS: actual scheduling helper and worker, callback and open reject refill scheduling after stop\nPASS: actual remove sets both stop gates before cancel and transfer teardown\nPASS: actual TX stop drops both packets, logs once and never submits them"
+    },
+    {
+      "name": "test_refill.py",
+      "exit": 0,
+      "log_sha256": "2141b00ee82654e6065c393742846581a60ba1bbc872b6a960b868e56f25190a",
+      "output": "PASS: empty and partial allocation/queue failures, no completion, and modeled callback refill\nPASS: actual callback schedules at half-free threshold and returns on ENOTCONN"
+    },
+    {
+      "name": "test_rx_counters.py",
+      "exit": 0,
+      "log_sha256": "b310ca9d5db730f5fb63f29d1fe2fd5a0dd859336ee00c6d0055db32ba54be8f",
+      "output": "PASS: actual RX posting, failure and completion counters\nPASS: actual read-only RX diagnostic output"
+    }
+  ],
+  "all_passed": true,
+  "scope": "Three captured-source userspace models; no hardware or real kernel scheduling"
+}

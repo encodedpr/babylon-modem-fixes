@@ -1,0 +1,32 @@
+From: Xia Yan <yanxia@cmss.chinamobile.com>
+Subject: [PATCH] net: wwan: mhi_wwan_mbim: fix dangling links on registration failure
+
+Upstream: https://git.kernel.org/netdev/net-next/c/500da33276f5
+Publish the link only after successful netdevice registration.
+
+--- a/drivers/net/wwan/mhi_wwan_mbim.c
++++ b/drivers/net/wwan/mhi_wwan_mbim.c
+@@ -563,6 +563,7 @@
+ {
+ 	struct mhi_mbim_link *link = wwan_netdev_drvpriv(ndev);
+ 	struct mhi_mbim_context *mbim = ctxt;
++	int ret;
+ 
+ 	link->mbim = mbim;
+ 	link->session = mhi_mbim_get_link_mux_id(link->mbim->mdev->mhi_cntrl) + if_id;
+@@ -577,10 +578,14 @@
+ 	}
+ 	rcu_read_unlock();
+ 
++	ret = register_netdevice(ndev);
++	if (ret)
++		return ret;
++
+ 	/* Already protected by RTNL lock */
+ 	hlist_add_head_rcu(&link->hlnode, &mbim->link_list[LINK_HASH(if_id)]);
+ 
+-	return register_netdevice(ndev);
++	return 0;
+ }
+ 
+ static void mhi_mbim_dellink(void *ctxt, struct net_device *ndev,

@@ -1,0 +1,149 @@
+Subject: [PATCH] mhi: retry partial RX allocation and quiesce removal
+
+Retry partial allocation failures and gate queue activity during teardown.
+
+---
+--- a/drivers/net/wwan/mhi_wwan_mbim.c
++++ b/drivers/net/wwan/mhi_wwan_mbim.c
+@@ -76,6 +76,8 @@
+ 	atomic64_t rx_posts, rx_alloc_failures, rx_queue_failures;
+ 	atomic64_t rx_completions, rx_completion_errors;
+ 	spinlock_t tx_lock;
++	spinlock_t rx_refill_lock; /* Serialize scheduling against removal. */
++	bool stopping, tx_stopping, tx_drop_logged, rx_retry_pending;
+ 	struct hlist_head link_list[MHI_MBIM_LINK_HASH_SIZE];
+ };
+ 
+@@ -162,6 +164,17 @@
+ 	/* Serialize MHI channel queuing and MBIM seq */
+ 	spin_lock_irqsave(&mbim->tx_lock, flags);
+ 
++	if (unlikely(mbim->tx_stopping)) {
++		bool first_drop = !mbim->tx_drop_logged;
++
++		mbim->tx_drop_logged = true;
++		spin_unlock_irqrestore(&mbim->tx_lock, flags);
++		if (first_drop)
++			dev_info(&mbim->mdev->dev, "TX dropped: driver removal in progress\n");
++		dev_kfree_skb_any(skb);
++		goto exit_drop;
++	}
++
+ 	skb = mbim_tx_fixup(skb, link->session, mbim->tx_seq);
+ 	if (unlikely(!skb))
+ 		goto exit_unlock;
+@@ -405,19 +418,33 @@
+ 	return mbim->skbagg_head;
+ }
+ 
++static void mhi_mbim_schedule_refill(struct mhi_mbim_context *mbim,
++				     unsigned long delay)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&mbim->rx_refill_lock, flags);
++	if (!mbim->stopping)
++		schedule_delayed_work(&mbim->rx_refill, delay);
++	spin_unlock_irqrestore(&mbim->rx_refill_lock, flags);
++}
++
+ static void mhi_net_rx_refill_work(struct work_struct *work)
+ {
+ 	struct mhi_mbim_context *mbim = container_of(work, struct mhi_mbim_context,
+ 						     rx_refill.work);
+ 	struct mhi_device *mdev = mbim->mdev;
+-	int err;
++	bool alloc_failed = false;
++	int err = 0;
+ 
+-	while (!mhi_queue_is_full(mdev, DMA_FROM_DEVICE)) {
++	while (!READ_ONCE(mbim->stopping) && !mhi_queue_is_full(mdev, DMA_FROM_DEVICE)) {
+ 		struct sk_buff *skb = alloc_skb(mbim->mru, GFP_KERNEL);
+ 
+ 		if (unlikely(!skb)) {
++			alloc_failed = true;
++			mbim->rx_retry_pending = true;
+ 			atomic64_inc(&mbim->rx_alloc_failures);
+-			dev_warn_ratelimited(&mdev->dev, "RX allocation failed: free descriptors %d/%u\n",
++			dev_warn_ratelimited(&mdev->dev, "RX allocation failed: free descriptors %d/%u; retry requested unless stopping\n",
+ 					     mhi_get_free_desc_count(mdev, DMA_FROM_DEVICE),
+ 					     mbim->rx_queue_sz);
+ 			break;
+@@ -442,9 +469,15 @@
+ 		cond_resched();
+ 	}
+ 
++	if (mbim->rx_retry_pending && !READ_ONCE(mbim->stopping) &&
++	    !alloc_failed && !err && mhi_queue_is_full(mdev, DMA_FROM_DEVICE)) {
++		mbim->rx_retry_pending = false;
++		dev_info_ratelimited(&mdev->dev, "RX ring full observed after allocation failure\n");
++	}
++
+ 	/* If we're still starved of rx buffers, reschedule later */
+-	if (mhi_get_free_desc_count(mdev, DMA_FROM_DEVICE) == mbim->rx_queue_sz)
+-		schedule_delayed_work(&mbim->rx_refill, HZ / 2);
++	if (alloc_failed || mhi_get_free_desc_count(mdev, DMA_FROM_DEVICE) == mbim->rx_queue_sz)
++		mhi_mbim_schedule_refill(mbim, HZ / 2);
+ }
+ 
+ static void mhi_mbim_dl_callback(struct mhi_device *mhi_dev,
+@@ -491,7 +524,7 @@
+ 
+ 	/* Refill if RX buffers queue becomes low */
+ 	if (free_desc_count >= mbim->rx_queue_sz / 2)
+-		schedule_delayed_work(&mbim->rx_refill, 0);
++		mhi_mbim_schedule_refill(mbim, 0);
+ }
+ 
+ static void mhi_mbim_ndo_get_stats64(struct net_device *ndev,
+@@ -552,8 +585,11 @@
+ {
+ 	struct mhi_mbim_link *link = wwan_netdev_drvpriv(ndev);
+ 
++	if (READ_ONCE(link->mbim->stopping))
++		return -ENODEV;
++
+ 	/* Feed the MHI rx buffer pool */
+-	schedule_delayed_work(&link->mbim->rx_refill, 0);
++	mhi_mbim_schedule_refill(link->mbim, 0);
+ 
+ 	/* Carrier is established via out-of-band channel (e.g. qmi) */
+ 	netif_carrier_on(ndev);
+@@ -585,6 +621,9 @@
+ 	struct mhi_mbim_context *mbim = ctxt;
+ 	int ret;
+ 
++	if (READ_ONCE(mbim->stopping))
++		return -ENODEV;
++
+ 	link->mbim = mbim;
+ 	link->session = mhi_mbim_get_link_mux_id(link->mbim->mdev->mhi_cntrl) + if_id;
+ 	link->ndev = ndev;
+@@ -673,6 +712,7 @@
+ 		return -ENOMEM;
+ 
+ 	spin_lock_init(&mbim->tx_lock);
++	spin_lock_init(&mbim->rx_refill_lock);
+ 	dev_set_drvdata(&mhi_dev->dev, mbim);
+ 	mbim->mdev = mhi_dev;
+ 	mbim->mru = mhi_dev->mhi_cntrl->mru ? mhi_dev->mhi_cntrl->mru : MHI_DEFAULT_MRU;
+@@ -695,9 +735,18 @@
+ {
+ 	struct mhi_mbim_context *mbim = dev_get_drvdata(&mhi_dev->dev);
+ 	struct mhi_controller *cntrl = mhi_dev->mhi_cntrl;
++	unsigned long flags;
+ 
+-	mhi_unprepare_from_transfer(mhi_dev);
++	spin_lock_irqsave(&mbim->tx_lock, flags);
++	mbim->tx_stopping = true;
++	spin_unlock_irqrestore(&mbim->tx_lock, flags);
++	spin_lock_irqsave(&mbim->rx_refill_lock, flags);
++	WRITE_ONCE(mbim->stopping, true);
++	spin_unlock_irqrestore(&mbim->rx_refill_lock, flags);
++	dev_info(&mhi_dev->dev, "Driver removal: TX and RX refill gates closed\n");
+ 	cancel_delayed_work_sync(&mbim->rx_refill);
++	mhi_unprepare_from_transfer(mhi_dev);
++	dev_info(&mhi_dev->dev, "Driver removal: MHI unprepare returned\n");
+ 	wwan_unregister_ops(&cntrl->mhi_dev->dev);
+ 	kfree_skb(mbim->skbagg_head);
+ 	dev_set_drvdata(&mhi_dev->dev, NULL);

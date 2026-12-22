@@ -1,0 +1,152 @@
+{
+  "status": "experimental investigation snapshot; latest normal IPv4 traffic failed; not a confirmed RX-stall fix or production release",
+  "repository": "encodedpr/babylon-modem-fixes",
+  "kernel": "6.12.112",
+  "architecture": "AArch64",
+  "source_files_sha256": {
+    "patches/mhi-syserr-reset-poll.patch": "15ee897f31990245b7079ef27d902d52f7df0c50a3c10cb12dbd44082130dc70",
+    "patches/mhi-mbim-registration-failure.patch": "9d365f53ff1519b005641b2e135a02e7f98ac6d4c9490b1dd826f414ea41730d",
+    "patches/mhi-wwan-diagnostics.patch": "215f8ee5028c6213a4fd5fde7403a85bc3db039f898068f933493cf37de67bc4",
+    "patches/rx-counters.patch": "f8c733d274c129be42d656dd7712d0c64c6b0d280901d2c79cecaa87f0bf4b63",
+    "patches/refill-retry-stop.patch": "320c371c8130bc15077ab5d419d3b895c2799bdf887d167ee25b69d94caef816",
+    "tests/test_refill.py": "3f15db454a46f35de15de3d3ae7c79a7dbe7b66f9a4a0e3a071f02f70a9bb1e3",
+    "tests/test_rx_counters.py": "82ee626d5bf89ddb13ff952c39f10d89da52e09ac79fcf061d2a13e49fe16d25",
+    "tests/test_partial_retry.py": "f36813b541ed266baedfce201634671f8fdcbc5412608da9247d2cab8621cb84",
+    "vm-tests/mhi_mbim_kunit.c": "1ad633b85631306b74f5579ce37fa25d022ce3883a7f43da33ac383def338463",
+    "vm-tests/mhi_mbim_fixture.inc": "65113636d9d1ce2186f5e4a200f80161af1891c9461e0e5c0e95e697bb4ea9fd",
+    "vm-tests/mhi_mbim_test_api.h": "98c54c2612581aa9cb656b488fab77982a1b3cd0943c92fa6b7b59f7e28cefc4",
+    "vm-tests/guest-only-seams.patch": "0fb8e18aa8a8141e68c413e08189e812ba2a5ab1b535eef332c1df02cdebdad6",
+    "source/mhi_wwan_mbim.c": "a3620b5364f314b071bd4c315788849d575e77f694e6edb98a7c2fc60ecda68d"
+  },
+  "latest_coordinator_observation": {
+    "module_file_sha256": {
+      "mhi.ko": "39c6c9ba204ba18cd2bc905b23aa655dab2624abad2b5fcfc59c98da2b7ceb60",
+      "mhi_pci_generic.ko": "29c437b0400ade28dbde46afcb3486151c84b2a6df2a493dbc2b2e2e51ef37b0",
+      "mhi_wwan_mbim.ko": "b84d19fd0d5d155490e812ba7a58df53b519bde00996b5571d2f45fcd7a26820"
+    },
+    "installed_files_match_retained_candidates": true,
+    "traffic": {
+      "ipv4_mark": "0x200",
+      "interface": "wwan0",
+      "ping_probes": 2,
+      "ping_replies": 0,
+      "https": "timeout",
+      "boot_identity_stable": true,
+      "interface_index_stable": true,
+      "tx_bytes_delta": 70960,
+      "rx_bytes_delta": 0,
+      "rx_completions_delta": 0,
+      "rx_posts_delta": 0,
+      "ipv6": "route unverified; probe skipped",
+      "recovery_performed": false,
+      "tx_packets_delta": 902
+    },
+    "source": "bounded live observation recorded in this investigation"
+  },
+  "historical_build_boundary": {
+    "diagnostics_builder": "designated Linux build host",
+    "counter_and_refill_builder": "local Debian WSL",
+    "compiler": "OpenWrt GCC 14.3.0",
+    "refill_vermagic": "6.12.112 SMP mod_unload aarch64",
+    "dependencies": [
+      "mhi",
+      "wwan"
+    ],
+    "method": "isolated native-host cross-compile of retained prepared kernel module inputs; direct module files, not APK packaging"
+  },
+  "recipe_lock": {
+    "current_lock": {
+      "project_relative_file": "firmware/waypoint/sources.lock.json",
+      "sha256": "fef6b535e3fbb7ba3ea52749dba048b35f7d5cafbb79713ba526a42748fbc5e7",
+      "diagnostics_patch_locked": true,
+      "diagnostics_patch_sha256": "215f8ee5028c6213a4fd5fde7403a85bc3db039f898068f933493cf37de67bc4",
+      "diagnostics_lock_matches_staged_patch": true,
+      "counter_patch_locked": false,
+      "refill_patch_locked": false
+    },
+    "retained_snapshot_manifest": {
+      "project_relative_file": "validation/mhi-backport-regression-20261221/recipe-input-manifest.json",
+      "sha256": "b301eea7022b72c032f4178447530def8dc5499a14477ac96f21452819338210",
+      "diagnostics_patch_locked": false,
+      "counter_patch_locked": false,
+      "refill_patch_locked": false
+    },
+    "complete_counter_refill_integration_proven": false,
+    "distinction": "The older retained recipe-input manifest omits diagnostics; the current source lock includes its exact hash. Counters/refill remain absent from both records."
+  },
+  "test_portability": {
+    "scripts_copied_exactly": 3,
+    "python_syntax_parsed": true,
+    "tests_rerun": true,
+    "fixtures": "existing embedded C stubs retained; no new fixtures",
+    "source_required": "Included source/mhi_wwan_mbim.c matches retained production candidate a3620b5364f314b071bd4c315788849d575e77f694e6edb98a7c2fc60ecda68d; pass explicitly to each script.",
+    "native_toolchain_required": "Python 3 and native GCC with libc headers; disk-backed writable test and temporary directories",
+    "production_source_included": true,
+    "current_rerun": "All three exact scripts passed on Linux with native GCC 16.2.1; see TEST-RESULTS.json"
+  },
+  "remaining_work": {
+    "gnss_nmea": "Unfinished according to archived handoff; no completed GNSS/NMEA implementation or build is claimed.",
+    "kunit": "Guest test implementation and 4/4 passes completed on one and two vCPUs; sustained race stress and hardware/production ABI validation remain unverified.",
+    "rx_stall": "full-ring/no-completion stall and partial queue-error recovery not established fixes",
+    "package_integration": "direct module replacements; APK metadata and upgrade/reinstall persistence unresolved",
+    "concurrency": "callback drainage, open/newlink races, DMA/interrupts and lockdep/KASAN/KCSAN unverified"
+  },
+  "packaging": {
+    "device_calls": false,
+    "external_writes": false,
+    "baseline_package_modified": false,
+    "raw_private_evidence_included": false,
+    "new_kernel_or_module_build": false,
+    "new_model_compilation": true
+  },
+  "guest_kunit": {
+    "status": "completed retained guest-kernel tests; 4 of 4 passed in each one-vCPU and two-vCPU run; no skips",
+    "evidence": "retained guest PROVENANCE.md read during this correction; raw private record not included",
+    "retained_record_sha256": "b31bd2c777c3934c01b83d417b7eb98e1a295ab84caa8c1d9813f8c172c9c619",
+    "build_environment": "local Debian WSL, disk-backed ext4, OpenWrt AArch64 GCC 14.3.0; isolated guest test tree",
+    "kernel_version": "6.12.112",
+    "source_archive_sha256": "164dc9d1f6c93c61a15e1f071c48379b467f2b17c469cce7223471968208ed03",
+    "candidate_driver_before_seams_sha256": "a3620b5364f314b071bd4c315788849d575e77f694e6edb98a7c2fc60ecda68d",
+    "guest_only_seams_patch_sha256": "0fb8e18aa8a8141e68c413e08189e812ba2a5ab1b535eef332c1df02cdebdad6",
+    "driver_after_seams_sha256": "372a6e99624e68623593316f6573149cb8ce3d2c5ea626f7666217f4b5941448",
+    "fixture_include_sha256": "65113636d9d1ce2186f5e4a200f80161af1891c9461e0e5c0e95e697bb4ea9fd",
+    "kunit_c_sha256": "1ad633b85631306b74f5579ce37fa25d022ce3883a7f43da33ac383def338463",
+    "api_header_sha256": "98c54c2612581aa9cb656b488fab77982a1b3cd0943c92fa6b7b59f7e28cefc4",
+    "config_sha256": "767249c5a27704ddeee08c97dac3fbd9574b7781618879bfac9126fd4a7f7a0b",
+    "final_guest_image_sha256": "58a8556ecceab22f3e71b4e48b7527709872f1272acf2248f0abedc2b9c9c1ee",
+    "qemu_version": "10.0.13",
+    "emulator": "qemu-system-aarch64, virt, cortex-a53, 384 MiB, no network",
+    "runs": [
+      {
+        "vcpus": 1,
+        "accelerator": "tcg,thread=single",
+        "tests_passed": 4,
+        "skipped": 0,
+        "qemu_exit": 0,
+        "log_sha256": "e590346b3650adef024a1a0e3c17c59dab8b6422869f4ba6a1fd0bbb3b6fd29a"
+      },
+      {
+        "vcpus": 2,
+        "accelerator": "tcg,thread=multi",
+        "tests_passed": 4,
+        "skipped": 0,
+        "qemu_exit": 0,
+        "log_sha256": "fb51f3336406104fd05c9c0689d3279e079a6e2aeaf79612bd46aeae73f6b622"
+      }
+    ],
+    "boundary": "Real guest-kernel workqueues and tested driver paths with fake MHI descriptors/explicit guest-only seams. Not actual modem, PCIe, DMA, interrupt, production ABI or hardware teardown validation. Two-vCPU follow-up was one run, not sustained race stress.",
+    "new_tests_executed_by_packaging_worker": false,
+    "future_014_arm64_kvm_patch": "future work; not built or installed",
+    "tested_fixture_sources_and_seam_patch_included": true,
+    "production_source_before_seams_included": true,
+    "guest_binaries_included": false,
+    "missing_reproduction_inputs": [
+      "complete Linux guest source tree",
+      "resolved guest kernel configuration",
+      "cross-toolchain",
+      "minimal init/initramfs inputs",
+      "QEMU executable",
+      "guest Image"
+    ]
+  }
+}

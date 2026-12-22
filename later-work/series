@@ -1,0 +1,5 @@
+patches/mhi-syserr-reset-poll.patch
+patches/mhi-mbim-registration-failure.patch
+patches/mhi-wwan-diagnostics.patch
+patches/rx-counters.patch
+patches/refill-retry-stop.patch

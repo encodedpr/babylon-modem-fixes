@@ -1,0 +1,91 @@
+--- a/drivers/net/wwan/mhi_wwan_mbim.c
++++ b/drivers/net/wwan/mhi_wwan_mbim.c
+@@ -11,6 +11,7 @@
+  *
+  */
+ 
++#include <linux/atomic.h>
+ #include <linux/ethtool.h>
+ #include <linux/if_arp.h>
+ #include <linux/if_vlan.h>
+@@ -72,6 +73,8 @@
+ 	u16 rx_seq;
+ 	u16 tx_seq;
+ 	struct delayed_work rx_refill;
++	atomic64_t rx_posts, rx_alloc_failures, rx_queue_failures;
++	atomic64_t rx_completions, rx_completion_errors;
+ 	spinlock_t tx_lock;
+ 	struct hlist_head link_list[MHI_MBIM_LINK_HASH_SIZE];
+ };
+@@ -413,6 +416,7 @@
+ 		struct sk_buff *skb = alloc_skb(mbim->mru, GFP_KERNEL);
+ 
+ 		if (unlikely(!skb)) {
++			atomic64_inc(&mbim->rx_alloc_failures);
+ 			dev_warn_ratelimited(&mdev->dev, "RX allocation failed: free descriptors %d/%u\n",
+ 					     mhi_get_free_desc_count(mdev, DMA_FROM_DEVICE),
+ 					     mbim->rx_queue_sz);
+@@ -422,6 +426,7 @@
+ 		err = mhi_queue_skb(mdev, DMA_FROM_DEVICE, skb,
+ 				    mbim->mru, MHI_EOT);
+ 		if (unlikely(err)) {
++			atomic64_inc(&mbim->rx_queue_failures);
+ 			dev_warn_ratelimited(&mdev->dev, "RX queue failed: %d, free descriptors %d/%u\n",
+ 					     err, mhi_get_free_desc_count(mdev, DMA_FROM_DEVICE),
+ 					     mbim->rx_queue_sz);
+@@ -429,6 +434,8 @@
+ 			break;
+ 		}
+ 
++		atomic64_inc(&mbim->rx_posts);
++
+ 		/* Do not hog the CPU if rx buffers are consumed faster than
+ 		 * queued (unlikely).
+ 		 */
+@@ -447,9 +454,11 @@
+ 	struct sk_buff *skb = mhi_res->buf_addr;
+ 	int free_desc_count;
+ 
++	atomic64_inc(&mbim->rx_completions);
+ 	free_desc_count = mhi_get_free_desc_count(mhi_dev, DMA_FROM_DEVICE);
+ 
+ 	if (unlikely(mhi_res->transaction_status)) {
++		atomic64_inc(&mbim->rx_completion_errors);
+ 		if (mhi_res->transaction_status != -EOVERFLOW)
+ 			dev_warn_ratelimited(&mhi_dev->dev, "RX completion status %d, free descriptors %d/%u\n",
+ 					     mhi_res->transaction_status, free_desc_count,
+@@ -633,6 +642,26 @@
+ 	.dellink = mhi_mbim_dellink,
+ };
+ 
++static ssize_t rx_diagnostics_show(struct device *dev,
++				   struct device_attribute *attr, char *buf)
++{
++	struct mhi_mbim_context *mbim = dev_get_drvdata(dev);
++
++	return sysfs_emit(buf, "posts %lld\nalloc_failures %lld\nqueue_failures %lld\ncompletions %lld\ncompletion_errors %lld\n",
++			  (long long)atomic64_read(&mbim->rx_posts),
++			  (long long)atomic64_read(&mbim->rx_alloc_failures),
++			  (long long)atomic64_read(&mbim->rx_queue_failures),
++			  (long long)atomic64_read(&mbim->rx_completions),
++			  (long long)atomic64_read(&mbim->rx_completion_errors));
++}
++static DEVICE_ATTR_RO(rx_diagnostics);
++
++static struct attribute *mhi_mbim_attrs[] = {
++	&dev_attr_rx_diagnostics.attr,
++	NULL,
++};
++ATTRIBUTE_GROUPS(mhi_mbim);
++
+ static int mhi_mbim_probe(struct mhi_device *mhi_dev, const struct mhi_device_id *id)
+ {
+ 	struct mhi_controller *cntrl = mhi_dev->mhi_cntrl;
+@@ -689,6 +718,7 @@
+ 	.id_table = mhi_mbim_id_table,
+ 	.driver = {
+ 		.name = "mhi_wwan_mbim",
++		.dev_groups = mhi_mbim_groups,
+ 	},
+ };
+ 
